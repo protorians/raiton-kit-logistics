@@ -1,0 +1,303 @@
+/**
+ * Canonical persistence model of @raiton/kit-logistics.
+ *
+ * The core never imports an ORM. Generated adapters map these entities to the
+ * host database through the KitLogisticsAdapter contract.
+ */
+
+export type ColumnType = "uuid" | "text" | "integer" | "real" | "json" | "timestamp" | "boolean"
+
+export interface ColumnDefinition {
+  name: string
+  type: ColumnType
+  nullable?: boolean
+  primary?: boolean
+  indexed?: boolean
+  unique?: boolean
+}
+
+export interface EntityDefinition {
+  entity: string
+  table: string
+  capability: string
+  description: string
+  columns: ColumnDefinition[]
+  indexes?: string[][]
+}
+
+const base: ColumnDefinition[] = [
+  {name: "id", type: "uuid", primary: true},
+  {name: "created_at", type: "timestamp"},
+  {name: "updated_at", type: "timestamp"},
+]
+
+const tenant: ColumnDefinition = {name: "tenant_id", type: "text", nullable: true, indexed: true}
+
+export const CANONICAL_ENTITIES: EntityDefinition[] = [
+  {
+    entity: "Shipment",
+    table: "logistics_shipments",
+    capability: "shipments",
+    description: "Expédition, expéditeur, destinataire, colis, service et statut.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "reference", type: "text", nullable: true},
+      {name: "sender", type: "json"},
+      {name: "recipient", type: "json"},
+      {name: "parcels", type: "json"},
+      {name: "carrier_code", type: "text", indexed: true},
+      {name: "service", type: "text"},
+      {name: "options", type: "json"},
+      {name: "status", type: "text", indexed: true},
+      {name: "tracking_number", type: "text", nullable: true, indexed: true},
+      {name: "label", type: "json", nullable: true},
+      {name: "promised_delivery_at", type: "timestamp", nullable: true},
+      {name: "delivered_at", type: "timestamp", nullable: true},
+      {name: "cancelled_at", type: "timestamp", nullable: true},
+      {name: "cancel_reason", type: "text", nullable: true},
+      {name: "last_tracking_at", type: "timestamp", nullable: true},
+      {name: "metadata", type: "json", nullable: true},
+    ],
+    indexes: [["tenant_id", "status"], ["carrier_code", "status"], ["tracking_number"]],
+  },
+  {
+    entity: "Parcel",
+    table: "logistics_parcels",
+    capability: "shipments",
+    description: "Colis, dimensions, poids, étiquette et statut.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "shipment_id", type: "uuid", indexed: true},
+      {name: "reference", type: "text", nullable: true},
+      {name: "description", type: "text", nullable: true},
+      {name: "weight_kg", type: "real"},
+      {name: "length_cm", type: "real"},
+      {name: "width_cm", type: "real"},
+      {name: "height_cm", type: "real"},
+      {name: "declared_value", type: "real", nullable: true},
+      {name: "currency", type: "text", nullable: true},
+      {name: "status", type: "text", indexed: true},
+      {name: "label", type: "json", nullable: true},
+    ],
+    indexes: [["shipment_id", "status"]],
+  },
+  {
+    entity: "Carrier",
+    table: "logistics_carriers",
+    capability: "carriers",
+    description: "Transporteur, services, contrat, capacités et tarifs.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "code", type: "text", unique: true, indexed: true},
+      {name: "name", type: "text"},
+      {name: "status", type: "text", indexed: true},
+      {name: "services", type: "json"},
+      {name: "capabilities", type: "json"},
+      {name: "tariffs", type: "json"},
+      {name: "webhook_secret_masked", type: "text", nullable: true},
+      {name: "webhook_secret_hash", type: "text", nullable: true},
+      {name: "disabled_at", type: "timestamp", nullable: true},
+      {name: "disabled_reason", type: "text", nullable: true},
+      {name: "metadata", type: "json", nullable: true},
+    ],
+  },
+  {
+    entity: "TrackingEvent",
+    table: "logistics_tracking_events",
+    capability: "tracking",
+    description: "Événement de suivi, source, date, statut, position et preuve.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "shipment_id", type: "uuid", indexed: true},
+      {name: "carrier_code", type: "text", indexed: true},
+      {name: "tracking_number", type: "text", indexed: true},
+      {name: "external_event_id", type: "text", indexed: true},
+      {name: "sequence", type: "integer"},
+      {name: "status", type: "text", indexed: true},
+      {name: "description", type: "text", nullable: true},
+      {name: "location", type: "json", nullable: true},
+      {name: "occurred_at", type: "timestamp", indexed: true},
+      {name: "received_at", type: "timestamp"},
+      {name: "source", type: "text"},
+      {name: "proof", type: "json", nullable: true},
+    ],
+    indexes: [
+      ["shipment_id", "sequence"],
+      ["carrier_code", "tracking_number", "external_event_id"],
+      ["tenant_id", "status"],
+    ],
+  },
+  {
+    entity: "Route",
+    table: "logistics_routes",
+    capability: "routes",
+    description: "Tournée, véhicule, arrêts, contraintes et statut.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "code", type: "text", indexed: true},
+      {name: "vehicle", type: "json"},
+      {name: "driver", type: "json"},
+      {name: "stops", type: "json"},
+      {name: "constraints", type: "json"},
+      {name: "status", type: "text", indexed: true},
+      {name: "optimized_at", type: "timestamp", nullable: true},
+      {name: "started_at", type: "timestamp", nullable: true},
+      {name: "completed_at", type: "timestamp", nullable: true},
+      {name: "cancelled_at", type: "timestamp", nullable: true},
+      {name: "cancelled_reason", type: "text", nullable: true},
+      {name: "metadata", type: "json", nullable: true},
+    ],
+    indexes: [["tenant_id", "status"], ["tenant_id", "code"]],
+  },
+  {
+    entity: "Stop",
+    table: "logistics_stops",
+    capability: "routes",
+    description: "Arrêt de tournée, adresse, fenêtre, colis et résultat.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "route_id", type: "uuid", indexed: true},
+      {name: "sequence", type: "integer"},
+      {name: "shipment_id", type: "uuid", nullable: true, indexed: true},
+      {name: "address", type: "json"},
+      {name: "time_window", type: "json"},
+      {name: "parcels", type: "json"},
+      {name: "weight_kg", type: "real"},
+      {name: "status", type: "text", indexed: true},
+      {name: "result", type: "json", nullable: true},
+      {name: "exception", type: "json", nullable: true},
+      {name: "completed_at", type: "timestamp", nullable: true},
+    ],
+    indexes: [["route_id", "sequence"], ["tenant_id", "status"]],
+  },
+  {
+    entity: "Warehouse",
+    table: "logistics_warehouses",
+    capability: "warehouse",
+    description: "Entrepôt, emplacements, mouvements et inventaire.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "code", type: "text", indexed: true},
+      {name: "name", type: "text"},
+      {name: "address", type: "json"},
+      {name: "locations", type: "json"},
+      {name: "status", type: "text", indexed: true},
+      {name: "metadata", type: "json", nullable: true},
+    ],
+    indexes: [["tenant_id", "code"]],
+  },
+  {
+    entity: "InventoryRecord",
+    table: "logistics_inventory",
+    capability: "warehouse",
+    description: "Niveau de stock par SKU et emplacement.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "warehouse_id", type: "uuid", indexed: true},
+      {name: "location_id", type: "uuid", indexed: true},
+      {name: "sku", type: "text", indexed: true},
+      {name: "quantity", type: "real"},
+      {name: "reserved", type: "real"},
+    ],
+    indexes: [["warehouse_id", "location_id", "sku"]],
+  },
+  {
+    entity: "WarehouseMovement",
+    table: "logistics_movements",
+    capability: "warehouse",
+    description: "Mouvement d'entrepôt : réception, rangement, transfert, préparation, expédition, ajustement.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "warehouse_id", type: "uuid", indexed: true},
+      {name: "type", type: "text", indexed: true},
+      {name: "sku", type: "text", indexed: true},
+      {name: "quantity", type: "real"},
+      {name: "from_location_id", type: "uuid", nullable: true},
+      {name: "to_location_id", type: "uuid", nullable: true},
+      {name: "shipment_id", type: "uuid", nullable: true, indexed: true},
+      {name: "reference", type: "text", nullable: true},
+      {name: "reason", type: "text", nullable: true},
+      {name: "actor_id", type: "text", nullable: true},
+      {name: "occurred_at", type: "timestamp"},
+    ],
+    indexes: [["warehouse_id", "occurred_at"], ["warehouse_id", "sku"]],
+  },
+  {
+    entity: "ProofOfDelivery",
+    table: "logistics_pods",
+    capability: "pod",
+    description: "Preuve de livraison, signature, photo, horodatage et vérification.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "shipment_id", type: "uuid", indexed: true},
+      {name: "stop_id", type: "uuid", nullable: true, indexed: true},
+      {name: "recipient_name", type: "text", nullable: true},
+      {name: "signature_ref", type: "text"},
+      {name: "photo_ref", type: "text", nullable: true},
+      {name: "photo_storage_ref", type: "text", nullable: true},
+      {name: "timestamp", type: "timestamp"},
+      {name: "location", type: "json", nullable: true},
+      {name: "hash", type: "text"},
+      {name: "signature", type: "text"},
+      {name: "signer", type: "text"},
+      {name: "captured_by", type: "text", nullable: true},
+      {name: "status", type: "text", indexed: true},
+      {name: "disputes", type: "json"},
+      {name: "verified_at", type: "timestamp", nullable: true},
+    ],
+    indexes: [["tenant_id", "status"], ["shipment_id", "status"]],
+  },
+  {
+    entity: "Eta",
+    table: "logistics_etas",
+    capability: "eta",
+    description: "Estimation d'arrivée, confiance, retard et dernière mise à jour.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "shipment_id", type: "uuid", indexed: true},
+      {name: "tracking_number", type: "text", nullable: true},
+      {name: "status", type: "text", indexed: true},
+      {name: "estimated_at", type: "timestamp", nullable: true},
+      {name: "promised_at", type: "timestamp", nullable: true},
+      {name: "delay_minutes", type: "integer"},
+      {name: "confidence", type: "real"},
+      {name: "distance_km", type: "real", nullable: true},
+      {name: "last_tracking_event_id", type: "uuid", nullable: true},
+      {name: "last_tracking_at", type: "timestamp", nullable: true},
+      {name: "computed_at", type: "timestamp", indexed: true},
+      {name: "reason", type: "text", nullable: true},
+      {name: "rule", type: "json", nullable: true},
+    ],
+    indexes: [["shipment_id", "computed_at"], ["tenant_id", "status"]],
+  },
+  {
+    entity: "AuditRecord",
+    table: "logistics_audit",
+    capability: "foundation",
+    description: "Journal append-only des actions du module.",
+    columns: [
+      ...base,
+      tenant,
+      {name: "action", type: "text", indexed: true},
+      {name: "resource", type: "text"},
+      {name: "resource_id", type: "text", nullable: true, indexed: true},
+      {name: "decision", type: "text", indexed: true},
+      {name: "actor_id", type: "text", nullable: true, indexed: true},
+      {name: "correlation_id", type: "text", nullable: true},
+      {name: "detail", type: "json", nullable: true},
+      {name: "at", type: "timestamp"},
+    ],
+    indexes: [["tenant_id", "action"], ["tenant_id", "resource", "resource_id"]],
+  },
+]

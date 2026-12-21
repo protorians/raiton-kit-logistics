@@ -1,0 +1,80 @@
+# @raiton/kit-logistics
+
+Raiton domain kit for logistics: shipments, carriers, tracking, routes, warehouse, proof of delivery
+and ETA. Version 0.1.0-beta.1. Target Raiton 6.22.0-beta.48. MIT license.
+
+## Capabilities (codes 001-008)
+
+- foundation (001, implicit): kernel, validated config, adapter, plugin, health, CLI.
+- shipments (002): shipments, parcels, addresses, statuses, deterministic test labels.
+- carriers (003, requires shipments): contracts, services, tariffs, provider adapters, disable/refuse.
+- tracking (004, requires shipments): idempotent ingestion, webhook/import, timeline, transitions.
+- routes (005, requires shipments): vehicles, drivers, stops, deterministic optimization, exceptions.
+- warehouse (006, requires shipments): locations, stock, movements, pick/pack/ship, counts, low stock.
+- pod (007, requires tracking): signature/photo/timestamp, HMAC or vault signing, verify, disputes.
+- eta (008, requires tracking): confidence, promised-window delays, alerts, notifications, history.
+
+Aliases: core/socle/base, shipment/expeditions/parcels/colis, carrier/transporteurs/providers,
+track/suivi/timeline/events, route/tournees/stops/dispatch, warehouses/stock/inventory/wms,
+proof/proof-of-delivery/livraison/signature, estimation/delivery-estimate/arrival.
+
+## Key API
+
+- `createKitLogisticsKernel(config, {adapter, now, hooks, signingKey, env, validateSecrets, workdir})`
+- `new KitLogisticsKernel(config, options)`, `KitLogisticsRuntime.use/require/current/reset()`
+- `MemoryKitLogisticsAdapter`, `validateKitLogisticsAdapter`, `KitLogisticsAdapter` (repositories +
+  `transaction`), collections: shipments, carriers, tracking, routes, warehouses, inventory,
+  movements, pods, etas, audits.
+- `resolveLogisticsConfig`, `resolveCapabilities`, `normalizeCapability`,
+  `validateLogisticsSecrets`, `loadProjectConfig`, `writeProjectConfig`.
+- Kernel services: `kernel.shipments`, `.carriers`, `.tracking`, `.routes`, `.warehouse`, `.pods`,
+  `.eta`, plus `kernel.health()`, `kernel.audit()`, `kernel.emit()`, `kernel.on()`.
+- Plugin: `KitLogisticsPlugin` (`@Plugin({name: "raiton-kit-logistics"})`), `kitLogisticsHealth()`.
+- Events: `LOGISTICS_EVENTS` with `ShipmentCreated`, `ShipmentLabelCreated`, `ShipmentCancelled`,
+  `CarrierRegistered`, `CarrierDisabled`, `TrackingEventIngested`, `TrackingStatusChanged`,
+  `RouteCreated`, `RouteStarted`, `RouteCompleted`, `RouteStopException`,
+  `WarehouseMovementRecorded`, `PodCaptured`, `PodDisputed`, `PodVerified`, `EtaUpdated`,
+  `DelayDetected`, `AuditRecorded`, `LogisticsInstallationCompleted`, `LogisticsStarted`.
+- CQRS: `source/cqrs/contracts.ts` + handlers for shipment/carrier/tracking/route/warehouse/pod/eta/
+  health actions.
+- REST controller `/logistics` scopes: logistics:shipment, logistics:track, logistics:route,
+  logistics:pod, logistics:write, logistics:read. Health is public.
+- MCP tools: logistics.shipment, logistics.track, logistics.route, logistics.pod.
+- Agent tools: `LOGISTICS_AGENT_TOOLS`. Studio: `LOGISTICS_STUDIO_RESOURCES`.
+- Jobs: `planKitLogisticsJobs(config)` (tracking poll, ETA refresh, route optimize, warehouse sync,
+  POD retention, notification deliver).
+- Persistence: `CANONICAL_ENTITIES`, `generateSql(dialect)`, `planPersistence(options)`,
+  `writePersistence(plan, workdir)` (postgres/mysql/sqlite; prisma/drizzle/typeorm/kysely/sequelize/
+  generic skeletons).
+- CLI: `raiton kit-logistics init|seed|doctor|capabilities|generate|shipment|track` (readable,
+  --json, --dry-run, --force, destructive confirmation, exit codes 0/1/2).
+
+## Config defaults
+
+defaultCarrier fake; parcels maxWeightKg 30, maxDimensionsCm 120x80x80, maxParcelsPerShipment 50;
+tracking retentionDays 90, staleAfterHours 24; eta averageSpeedKmh 50, defaultConfidence 0.7,
+delayThresholdMinutes 30; routes maxStops 50, maxWeightKg 1000, maxDurationMinutes 480,
+optimization nearest; warehouse defaultLocations RECEIVING/STORAGE/PICKING/SHIPPING,
+lowStockThreshold 5; quotas maxShipmentsPerTenant 5000, maxRoutesPerTenant 1000,
+maxTrackingEventsPerShipment 500; persistence dialect postgres, directory source/database,
+manifest .raiton/kit-logistics-manifest.json; secrets LOGISTICS_SIGNING_KEY,
+LOGISTICS_WEBHOOK_SECRET; metrics.enabled false.
+
+## Errors
+
+Stable catalogue `LOGISTICS_*` (French message, HTTP status, docsUrl). See docs/errors.md.
+
+## Hooks (all optional, no static peer imports)
+
+notify, search.index/remove, storage.put/get, workflow.trigger, realtime.broadcast,
+compliance.record/retention/dsr, vault.sign/verify/encrypt, metrics.increment/observe.
+
+## Safety rules
+
+- Fail closed on config, secrets, capabilities, dependencies, adapter completeness, quotas, disabled
+  carriers.
+- Multi-tenant: server-side tenant resolution; absent tenant refused; foreign resources return the
+  same not-found refusal; no cross-tenant address/POD access.
+- Addresses masked in events/logs, secrets redacted, POD hash+signature verified on demand.
+- Deterministic tests: injected clock, memory adapter, fake carrier provider, injected hooks, no
+  network, no real secrets.

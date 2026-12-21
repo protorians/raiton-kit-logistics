@@ -1,0 +1,121 @@
+{
+  "name": "@raiton/kit-logistics",
+  "version": "0.1.0-beta.1",
+  "description": "Raiton domain kit for logistics: shipments, carriers, tracking, routes, warehouse, proof of delivery and ETA.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/protorians/raiton-kit-logistics.git"
+  },
+  "homepage": "https://github.com/protorians/raiton-kit-logistics#readme",
+  "bugs": {
+    "url": "https://github.com/protorians/raiton-kit-logistics/issues"
+  },
+  "type": "module",
+  "main": "./source/index.ts",
+  "types": "./source/index.ts",
+  "bin": {
+    "raiton-kit-logistics": "source/bin/index.ts"
+  },
+  "exports": {
+    ".": "./source/index.ts",
+    "./core": "./source/index.ts",
+    "./contracts": "./source/cqrs/contracts.ts",
+    "./http/contracts": "./source/http/contracts.ts",
+    "./plugin": "./source/plugin.ts",
+    "./artifacts": "./source/artifacts.ts",
+    "./cli": "./source/bin/index.ts",
+    "./commands/*": "./source/commands/*.ts",
+    "./commands/definitions": "./source/commands/definitions.ts",
+    "./decorators": "./source/decorators.ts",
+    "./adapters/memory": "./source/adapters/memory.ts",
+    "./adapters/carriers": "./source/adapters/carriers.ts",
+    "./persistence": "./source/persistence/generator.ts",
+    "./persistence/model": "./source/persistence/model.ts",
+    "./mcp": "./source/mcp/server.ts",
+    "./agents": "./source/agents/tools.ts",
+    "./studio": "./source/studio/resources.ts",
+    "./graphql": "./source/graphql/resolvers.ts",
+    "./jobs": "./source/jobs.ts",
+    "./events": "./source/events.ts"
+  },
+  "raiton": {
+    "cli": "./main.console.ts",
+    "artifacts": "./source/artifacts.ts"
+  },
+  "files": [
+    "source",
+    "main.console.ts",
+    "README.md",
+    "README.fr.md",
+    "CHANGELOG.md",
+    "docs",
+    "llms.txt",
+    "AGENTS.md"
+  ],
+  "scripts": {
+    "test": "bun test tests",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "commander": "^14.0.2",
+    "reflect-metadata": "^0.2.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "raiton": "^6.22.0-beta.48",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "bun": ">=1.4.0"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@raiton/agents": "^0.3.0",
+    "@raiton/ai": "^0.3.0",
+    "@raiton/auth": "^0.1.0",
+    "@raiton/compliance": "^0.0.1",
+    "@raiton/notify": "^0.1.0",
+    "@raiton/realtime": "^0.1.0",
+    "@raiton/search": "^0.1.0",
+    "@raiton/storage": "^0.1.0",
+    "@raiton/studio": "^0.1.0",
+    "@raiton/vault": "^0.0.1",
+    "@raiton/workflow": "^0.1.0",
+    "raiton": "^6.22.0-beta.48"
+  },
+  "peerDependenciesMeta": {
+    "@raiton/agents": {
+      "optional": true
+    },
+    "@raiton/ai": {
+      "optional": true
+    },
+    "@raiton/auth": {
+      "optional": true
+    },
+    "@raiton/compliance": {
+      "optional": true
+    },
+    "@raiton/notify": {
+      "optional": true
+    },
+    "@raiton/realtime": {
+      "optional": true
+    },
+    "@raiton/search": {
+      "optional": true
+    },
+    "@raiton/storage": {
+      "optional": true
+    },
+    "@raiton/studio": {
+      "optional": true
+    },
+    "@raiton/vault": {
+      "optional": true
+    },
+    "@raiton/workflow": {
+      "optional": true
+    }
+  }
+}
