@@ -233,7 +233,7 @@ export function createLogisticsAdapter(db: LogisticsDatabase): KitLogisticsAdapt
   })
   const adapter: KitLogisticsAdapter = {
     name: "${orm}",
-    version: "0.1.0-beta.1",
+    version: "0.1.0-beta.2",
     capabilities: ["foundation", "shipments", "carriers", "tracking", "routes", "warehouse", "pod", "eta"],
 ${collections}
     async transaction<T>(fn: (current: KitLogisticsAdapter) => Promise<T>): Promise<T> {

@@ -16,7 +16,7 @@ import {
 import {LOGISTICS_ERRORS, LogisticsError} from "./errors.ts"
 
 export const CONTRACT_VERSION = "1.0.0"
-export const RAITON_SUPPORTED_RANGE = ">=6.22.0-beta.48 <7.0.0"
+export const RAITON_SUPPORTED_RANGE = ">=6.23.2-beta.51 <7.0.0"
 export const CONFIG_VERSION = 1
 export const CONFIG_FILE = "raiton-kit-logistics.config.json"
 export const CONFIG_FILES = [CONFIG_FILE, "raiton-logistics.config.json"] as const

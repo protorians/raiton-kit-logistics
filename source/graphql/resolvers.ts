@@ -3,6 +3,7 @@ import {Arg, GqlContext, GqlCurrentUser, Mutation, Query, Resolver} from "raiton
 import {Authenticate} from "raiton/auth"
 import {t} from "raiton/contracts"
 import type {AuthPrincipal} from "raiton/types"
+import {Hookable} from "raiton/framework"
 import {KitLogisticsRuntime} from "../kernel.ts"
 import {LOGISTICS_ERRORS, LogisticsError} from "../errors.ts"
 import {requestContext} from "../controllers/logistics.controller.ts"
@@ -22,6 +23,7 @@ function principalId(principal: AuthPrincipal | null): string {
  * Optional GraphQL surface. Every field delegates to the same services and
  * tenant guards as REST and MCP, without duplicating business rules.
  */
+@Hookable()
 @Resolver("LogisticsQuery")
 @Authenticate("jwt")
 export class LogisticsGraphQLResolver {

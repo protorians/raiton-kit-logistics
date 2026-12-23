@@ -12,7 +12,7 @@ describe("package manifest and exports", () => {
   it("declares the package metadata, bin, exports, files and optional peers", () => {
     const packageJson = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf-8"))
     expect(packageJson.name).toBe("@raiton/kit-logistics")
-    expect(packageJson.version).toBe("0.1.0-beta.1")
+    expect(packageJson.version).toBe("0.1.0-beta.2")
     expect(packageJson.bin["raiton-kit-logistics"]).toBe("source/bin/index.ts")
     expect(packageJson.raiton?.artifacts).toBe("./source/artifacts.ts")
     expect(packageJson.raiton?.cli).toBe("./main.console.ts")
@@ -26,7 +26,7 @@ describe("package manifest and exports", () => {
       expect(packageJson.peerDependenciesMeta[peer]?.optional).toBe(true)
     }
     expect(logistics.PACKAGE_NAME).toBe("@raiton/kit-logistics")
-    expect(logistics.PACKAGE_VERSION).toBe("0.1.0-beta.1")
+    expect(logistics.PACKAGE_VERSION).toBe("0.1.0-beta.2")
   })
 
   it("resolves every declared export path and shipped file", () => {

@@ -1,5 +1,5 @@
 import "reflect-metadata"
-import {McpArg, McpServer, McpTool} from "raiton/framework"
+import {Hookable, McpArg, McpServer, McpTool} from "raiton/framework"
 import {KitLogisticsRuntime} from "../kernel.ts"
 import {LOGISTICS_ERRORS, LogisticsError} from "../errors.ts"
 import type {OperationContext} from "../types.ts"
@@ -26,9 +26,10 @@ function requireValue(value: unknown, field: string): string {
  * Tools declare scopes and audit annotations and delegate to the exact same
  * kernel services as REST, GraphQL and the CLI.
  */
+@Hookable()
 @McpServer({
   name: "logistics",
-  version: "0.1.0-beta.1",
+  version: "0.1.0-beta.2",
   path: "/__raiton/mcp/logistics",
   description: "Logistique : expéditions, transporteurs, suivi, tournées, entrepôt, preuve de livraison et ETA.",
   exposeDestructive: false,

@@ -5,8 +5,8 @@
 > Expéditions, transporteurs, tracking, tournées, entrepôt, preuve de livraison et ETA.
 
 **Famille** : Domain Kits  
-**Framework cible** : Raiton `6.22.0-beta.48`  
-**Version courante** : `0.1.0-beta.1`
+**Framework cible** : Raiton `6.23.2-beta.51`  
+**Version courante** : `0.1.0-beta.2`
 
 ## Démarrage rapide
 

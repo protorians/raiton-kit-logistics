@@ -1,4 +1,5 @@
 import {CommandHandler, QueryHandler} from "raiton/cqrs"
+import {Hookable} from "raiton/framework"
 import {KitLogisticsRuntime} from "../kernel.ts"
 import {LOGISTICS_ERRORS, LogisticsError} from "../errors.ts"
 import type {
@@ -26,6 +27,7 @@ function ctxOf(payload: Record<string, any>): OperationContext {
   }
 }
 
+@Hookable()
 @CommandHandler(C.CreateShipmentCommand)
 export class CreateShipmentHandler {
   async handle(message: any) {
@@ -45,6 +47,7 @@ export class CreateShipmentHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.CreateShipmentLabelCommand)
 export class CreateShipmentLabelHandler {
   async handle(message: any) {
@@ -52,6 +55,7 @@ export class CreateShipmentLabelHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.GetShipmentQuery)
 export class GetShipmentHandler {
   async handle(message: any) {
@@ -59,6 +63,7 @@ export class GetShipmentHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.ListShipmentsQuery)
 export class ListShipmentsHandler {
   async handle(message: any) {
@@ -72,6 +77,7 @@ export class ListShipmentsHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.CancelShipmentCommand)
 export class CancelShipmentHandler {
   async handle(message: any) {
@@ -79,6 +85,7 @@ export class CancelShipmentHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.RegisterCarrierCommand)
 export class RegisterCarrierHandler {
   async handle(message: any) {
@@ -95,6 +102,7 @@ export class RegisterCarrierHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.ListCarriersQuery)
 export class ListCarriersHandler {
   async handle(message: any) {
@@ -102,6 +110,7 @@ export class ListCarriersHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.DisableCarrierCommand)
 export class DisableCarrierHandler {
   async handle(message: any) {
@@ -109,6 +118,7 @@ export class DisableCarrierHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.CalculateTariffQuery)
 export class CalculateTariffHandler {
   async handle(message: any) {
@@ -121,6 +131,7 @@ export class CalculateTariffHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.IngestTrackingEventCommand)
 export class IngestTrackingEventHandler {
   async handle(message: any) {
@@ -142,6 +153,7 @@ export class IngestTrackingEventHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.IngestTrackingWebhookCommand)
 export class IngestTrackingWebhookHandler {
   async handle(message: any) {
@@ -150,6 +162,7 @@ export class IngestTrackingWebhookHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.TrackingTimelineQuery)
 export class TrackingTimelineHandler {
   async handle(message: any) {
@@ -165,6 +178,7 @@ export class TrackingTimelineHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.CreateRouteCommand)
 export class CreateRouteHandler {
   async handle(message: any) {
@@ -181,6 +195,7 @@ export class CreateRouteHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.ListRoutesQuery)
 export class ListRoutesHandler {
   async handle(message: any) {
@@ -193,6 +208,7 @@ export class ListRoutesHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.GetRouteQuery)
 export class GetRouteHandler {
   async handle(message: any) {
@@ -200,6 +216,7 @@ export class GetRouteHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.OptimizeRouteCommand)
 export class OptimizeRouteHandler {
   async handle(message: any) {
@@ -207,6 +224,7 @@ export class OptimizeRouteHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.ReorderRouteCommand)
 export class ReorderRouteHandler {
   async handle(message: any) {
@@ -214,6 +232,7 @@ export class ReorderRouteHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.StartRouteCommand)
 export class StartRouteHandler {
   async handle(message: any) {
@@ -221,6 +240,7 @@ export class StartRouteHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.CompleteRouteStopCommand)
 export class CompleteRouteStopHandler {
   async handle(message: any) {
@@ -232,6 +252,7 @@ export class CompleteRouteStopHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.RouteExceptionCommand)
 export class RouteExceptionHandler {
   async handle(message: any) {
@@ -243,6 +264,7 @@ export class RouteExceptionHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.CompleteRouteCommand)
 export class CompleteRouteHandler {
   async handle(message: any) {
@@ -250,6 +272,7 @@ export class CompleteRouteHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.CreateWarehouseCommand)
 export class CreateWarehouseHandler {
   async handle(message: any) {
@@ -264,6 +287,7 @@ export class CreateWarehouseHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.AddWarehouseLocationCommand)
 export class AddWarehouseLocationHandler {
   async handle(message: any) {
@@ -277,6 +301,7 @@ export class AddWarehouseLocationHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.RecordWarehouseMovementCommand)
 export class RecordWarehouseMovementHandler {
   async handle(message: any) {
@@ -295,6 +320,7 @@ export class RecordWarehouseMovementHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.PickStockCommand)
 export class PickStockHandler {
   async handle(message: any) {
@@ -310,6 +336,7 @@ export class PickStockHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.ListWarehouseQuery)
 export class ListWarehouseHandler {
   async handle(message: any) {
@@ -326,6 +353,7 @@ export class ListWarehouseHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.CapturePodCommand)
 export class CapturePodHandler {
   async handle(message: any) {
@@ -343,6 +371,7 @@ export class CapturePodHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.VerifyPodCommand)
 export class VerifyPodHandler {
   async handle(message: any) {
@@ -350,6 +379,7 @@ export class VerifyPodHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.DisputePodCommand)
 export class DisputePodHandler {
   async handle(message: any) {
@@ -362,6 +392,7 @@ export class DisputePodHandler {
   }
 }
 
+@Hookable()
 @CommandHandler(C.UpdateEtaCommand)
 export class UpdateEtaHandler {
   async handle(message: any) {
@@ -375,6 +406,7 @@ export class UpdateEtaHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.GetEtaQuery)
 export class GetEtaHandler {
   async handle(message: any) {
@@ -382,6 +414,7 @@ export class GetEtaHandler {
   }
 }
 
+@Hookable()
 @QueryHandler(C.LogisticsHealthQuery)
 export class LogisticsHealthHandler {
   async handle(_message: any) {

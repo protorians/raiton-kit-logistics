@@ -69,7 +69,7 @@ export abstract class KitLogisticsDomainCommand extends RaitonCommand {
 export class KitLogisticsCommand extends KitLogisticsDomainCommand {
   readonly name = "kit-logistics"
   readonly description = "Logistique : expéditions, transporteurs, tracking, tournées, entrepôt, POD et ETA (@raiton/kit-logistics)"
-  readonly version = "0.1.0-beta.1"
+  readonly version = "0.1.0-beta.2"
 
   register(): void {
     const logistics = this.logisticsParent

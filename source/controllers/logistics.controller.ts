@@ -1,5 +1,5 @@
 import {Authenticate, CurrentUser, Public, Scopes} from "raiton/auth"
-import {Body, Controllable, Get, HealthCheck, Param, Post, Req} from "raiton/framework"
+import {Body, Controllable, Get, HealthCheck, Hookable, Param, Post, Req} from "raiton/framework"
 import {Input, Output} from "raiton/contracts"
 import type {AuthPrincipal} from "raiton/types"
 import {KitLogisticsRuntime} from "../kernel.ts"
@@ -83,6 +83,7 @@ function principalOrFail(principal: AuthPrincipal | null): AuthPrincipal {
   return principal!
 }
 
+@Hookable()
 @Controllable("/logistics")
 export class LogisticsController {
   @Get("/health")

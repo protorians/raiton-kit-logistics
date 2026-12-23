@@ -5,8 +5,8 @@
 > Shipments, carriers, tracking, routes, warehouse, proof of delivery and ETA.
 
 **Family**: Domain Kits  
-**Target framework**: Raiton `6.22.0-beta.48`  
-**Current version**: `0.1.0-beta.1`
+**Target framework**: Raiton `6.23.2-beta.51`  
+**Current version**: `0.1.0-beta.2`
 
 ## Quick start
 
